@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronómetro de Briefing</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        #timer {
+            font-size: 8rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            transition: color 0.5s ease-in-out;
+        }
+        .green {
+            color: #28a745;
+        }
+        .yellow {
+            color: #ffc107;
+        }
+        .red {
+            color: #dc3545;
+        }
+        #startButton {
+            padding: 10px 20px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background-color: #007bff;
+            color: white;
+        }
+        #startButton:hover {
+            background-color: #0056b3;
+        }
+        #message {
+            margin-top: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+        .visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Tiempo para el Briefing</h1>
+    <div id="timer">05:00</div>
+    <button id="startButton">Iniciar</button>
+    <div id="message">¡El tiempo de briefing ha culminado!</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const timerElement = document.getElementById('timer');
+            const startButton = document.getElementById('startButton');
+            const messageElement = document.getElementById('message');
+            let countdown;
+            let totalSeconds = 5 * 60; // 5 minutos en segundos
+
+            function updateTimer() {
+                const minutes = Math.floor(totalSeconds / 60);
+                const seconds = totalSeconds % 60;
+                
+                const formattedTime = 
+                    `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                
+                timerElement.textContent = formattedTime;
+
+                // Cambio de color
+                if (totalSeconds > 3 * 60) {
+                    timerElement.className = 'green';
+                } else if (totalSeconds > 1 * 60) {
+                    timerElement.className = 'yellow';
+                } else {
+                    timerElement.className = 'red';
+                }
+
+                if (totalSeconds <= 0) {
+                    clearInterval(countdown);
+                    timerElement.textContent = "00:00";
+                    timerElement.className = 'red';
+                    messageElement.classList.add('visible');
+                    startButton.disabled = true;
+                    startButton.textContent = 'Finalizado';
+                }
+
+                totalSeconds--;
+            }
+
+            startButton.addEventListener('click', () => {
+                if (!countdown) { // Evita que se inicie varias veces
+                    totalSeconds = 5 * 60; // Reinicia el tiempo si se vuelve a iniciar
+                    messageElement.classList.remove('visible'); // Oculta el mensaje
+                    startButton.textContent = 'Reiniciar'; // Cambia el texto del botón
+                    startButton.disabled = false; // Asegura que el botón esté habilitado
+                    updateTimer(); // Actualiza el temporizador inmediatamente
+                    countdown = setInterval(updateTimer, 1000); // Inicia la cuenta regresiva
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
